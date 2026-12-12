@@ -8,12 +8,13 @@
 @media(max-width:880px){nav{position:fixed;bottom:0;right:0;left:0;background:white;border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:4;display:grid;gap:1px;grid-template-columns:repeat(5,1fr)}nav button{flex-direction:column;gap:0;font-size:14px;padding:6px 1px}.sticky{bottom:calc(75px + env(safe-area-inset-bottom))}header{padding:10px 16px}}
 @media(max-width:690px){.grid{grid-template-columns:minmax(0,1fr);gap:13px}main{padding:18px 13px 124px}.card,.hero{padding:17px}.hero{align-items:start;flex-direction:column}.stack{gap:13px}.row,.between{gap:8px}.slot time{font-size:16px}.gate{padding:14px}.welcome{padding:22px}.brand{font-size:24px}.compact{font-size:15px}.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sticky button{font-size:16px}button{padding:9px 12px}h2{font-size:21px}}
 @media print{header,nav,button,.tools,.sticky,.notice,.noprint{display:none!important}main{padding:0}.card,.box,.hero{background:white;color:black;box-shadow:none;break-inside:avoid}.hero h1,.hero p{color:black}.grid{display:block}.pre{font-size:15px}}
-</style></head><body><div id="app"></div><div id="msg" role="status" class="notice"></div>
+nav button{padding:7px 10px}nav{gap:4px}details[open] {margin-bottom:12px}.checkline input{margin-inline-end:8px}.stack,.grid{min-width:0}.sticky{isolation:isolate}.box img{display:block;margin:auto}.card,.box,.soft,.hint{overflow-wrap:anywhere} @media(max-width:960px){nav{position:fixed;bottom:0;right:0;left:0;background:white;border-top:1px solid var(--line);padding:6px 3px calc(env(safe-area-inset-bottom) + 6px);z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}nav button{flex-direction:column;gap:2px;font-size:14px;padding:6px 0}.sticky{bottom:calc(75px + env(safe-area-inset-bottom))}} @media(max-width:355px){nav button{font-size:12px}}@media print{nav{display:none}}</style></head><body><div id="app"></div><div id="msg" role="status" class="notice"></div>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), app=$('app'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const logo='<div class="brand"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><rect width="44" height="44" rx="15" fill="#165a4f"/><path d="M22 34Q22 21 31 14" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M22 28Q7 28 9 14Q23 15 22 28" fill="#a3dfc2"/><path d="M23 22Q21 8 35 9Q36 21 23 22" fill="#f9c478"/></svg>בגן <small>יומן שילוב</small></div>'
 const paths=['M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M7 14h2m4 0h3M7 17h3','M4 6h16M4 12h16M4 18h16M9 3v6m6 0v6m-5 0v6','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15','M4 3v18h17M8 16v-4m5 4V5m5 11V9','M5 3h10l4 4v14H5zM9 3v6h6V3M9 20v-6h6v6','M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3']
+paths.push("M5 5h14v16H5zM9 3h6v4H9zM8 12l2 2 5-5M8 17h8")
 const icon=i=>'<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'
 const B=(t,f,c='')=>'<button type="button" class="'+c+'" onclick="'+esc(f)+'">'+t+'</button>', box=(s,c='card')=>'<section class="'+c+'">'+s+'</section>',field=(t,id,x='',r=2)=>'<label>'+t+'<textarea id="'+id+'" rows="'+r+'">'+esc(x)+'</textarea></label>'
 const select=(id,list,v,extra='')=>'<select id="'+id+'" '+extra+'>'+list.map(([k,t])=>'<option value="'+esc(k)+'" '+(String(k)===String(v)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>',val=id=>$(id).value.trim(),options=a=>a.map((x,i)=>[i,x])
@@ -25,6 +26,7 @@ async function seal(o,k,s){let iv=rand(12),data=new Uint8Array(await crypto.subt
 async function unseal(txt,pass){let o=JSON.parse(txt);if(o.format!=='gan1')throw Error();let k=await derive(pass,o.salt),d=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(o.iv)},k,raw(o.data))));if(!Object.values(d.weeks||{}).flat().every(v=>Number.isInteger(v.k)&&v.k>=0&&v.k<=3&&Number.isInteger(v.n)&&v.n>=0&&v.n<=2&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&Number.isInteger(v.m)))throw Error();if(d.version!==1||d.kids.length!==4||!d.weeks||!d.records||!d.kids.every(x=>x.goals?.length))throw Error();return [d,k,o.salt]}
 const storage='bgan5787:'+location.pathname
 function current(){return localStorage.getItem(storage)}
+const cloudMode=false
 function gate(importing=false){
  let exist=false;try{exist=!!current()}catch{app.innerHTML='<main>נדרשת גישה לאחסון בדפדפן. פתחי בחלון רגיל.</main>';return}
  let file=importing||!exist
@@ -42,13 +44,13 @@ async function save(fn,after,pass=''){
  if(busy)return;busy=true
  try{let d=structuredClone(db);fn(d);d.updated=new Date().toISOString()
  if(!demo){let s=pass?b64(rand(16)):salt,k=pass?await derive(pass,s):key,txt=await seal(d,k,s)
- if(current()!==snapshot)return toast('עותק אחר השתנה. העתיקי הערות זמניות ופתחי מחדש כדי למנוע דריסה.')
+ if(txt.length>4450000)return toast('הגיבוי גדול מדי למכשיר. הסירי תמונה חדשה ונסי שוב.');if(current()!==snapshot)return toast('עותק אחר השתנה. העתיקי הערות זמניות ופתחי מחדש כדי למנוע דריסה.')
  localStorage.setItem(storage,txt);snapshot=txt;salt=s;key=k}
  db=d;dirty=false;busy=false;toast(demo?'עודכן בהדגמה בלבד':'נשמר מוצפן במכשיר הזה');after()
  }catch(err){toast('השמירה לא הושלמה. בדקי מקום פנוי ונסי שוב.')}finally{busy=false}
 }
-function leave(){if(busy)return false;if(dirty&&!confirm('יש שינויים שלא נשמרו. לצאת בלעדיהם?'))return false;dirty=false;return true}
-function lock(force=false){if(busy||(!force&&!leave()))return;db=key=salt=snapshot=null;dirty=demo=false;active='';$('msg').textContent='';gate()}
+function leave(){if(photoBusy){toast('המתיני לסיום טעינת התמונה');return false}if(busy)return false;if(dirty&&!confirm('יש שינויים שלא נשמרו. לצאת בלעדיהם?'))return false;dirty=false;return true}
+function lock(force=false){if(busy||(!force&&!leave()))return;resetShots();db=key=salt=snapshot=null;dirty=demo=false;active='';$('msg').textContent='';gate()}
 for(const event of ['pointerdown','keydown','input','scroll'])document.addEventListener(event,()=>lastTouch=Date.now(),{passive:true})
 addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}})
 function idle(){if(db&&!demo&&Date.now()-lastTouch>900000)lock(true);else if(db&&!demo&&dirty&&Date.now()-lastTouch>840000)toast('היומן יינעל בקרוב. שמרי שינויים כדי שלא יאבדו.')}
@@ -56,7 +58,7 @@ setInterval(idle,15000);document.addEventListener('visibilitychange',idle)
 document.addEventListener('input',e=>{if(db&&e.target.closest('[data-edit]'))dirty=true})
 const pad=n=>String(n).padStart(2,'0'),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),day=s=>new Date(s+'T12:00:00'),move=(s,n)=>{let d=day(s);d.setDate(d.getDate()+n);return iso(d)},today=()=>iso(new Date()),sun=s=>move(s,-day(s).getDay()),date=s=>day(s).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'}),time=m=>pad(Math.floor(m/60))+':'+pad(m%60),span=m=>'<bdi>'+time(m)+' – '+time(m+45)+'</bdi>'
 let when=today(),wk=sun(when),from='2026-09-01',until='2027-08-31',kind=0
-const quotas=[3,2,2,2],titles=['יומן','שיבוץ','תוכניות','הערכה','גיבוי'],K=i=>db.kids[i],kidsel=(v,fn,all=false)=>select('which',[...(all?[[-1,'כל הילדים']]:[]),...options(db.kids.map(x=>x.name+' · '+x.garden))],v,'aria-label="בחירת ילד" onchange="'+fn+'"'),nameTag=i=>'<span class="tag c'+i+'">'+esc(K(i).name)+'</span>',list=w=>db.weeks[w]||[],id=s=>s.date+'_'+s.k+'_'+s.n,rec=s=>db.records[id(s)],hist=i=>Object.values(db.records).filter(r=>r.k===i).sort((a,b)=>a.date.localeCompare(b.date)||a.m-b.m),ordered=a=>a.sort((x,y)=>x.date.localeCompare(y.date)||x.m-y.m)
+const quotas=[3,2,2,2],titles=['יומן','שיבוץ','תוכניות','הערכה','הגדרות','פעילויות'],K=i=>db.kids[i],kidsel=(v,fn,all=false)=>select('which',[...(all?[[-1,'כל הילדים']]:[]),...options(db.kids.map(x=>x.name+' · '+x.garden))],v,'aria-label="בחירת ילד" onchange="'+fn+'"'),nameTag=i=>'<span class="tag c'+i+'">'+esc(K(i).name)+'</span>',list=w=>db.weeks[w]||[],id=s=>s.date+'_'+s.k+'_'+s.n,rec=s=>db.records[id(s)],hist=i=>Object.values(db.records).filter(r=>r.k===i).sort((a,b)=>a.date.localeCompare(b.date)||a.m-b.m),ordered=a=>a.sort((x,y)=>x.date.localeCompare(y.date)||x.m-y.m)
 const phaseNames=['היכרות ומיפוי','הדגמה ותרגול','הערכה מעצבת','הפחתת תיווך','הכללה בגן','הערכה מסכמת']
 const periods=['ספטמבר–אוקטובר','נובמבר–דצמבר','ינואר–פברואר','מרץ–אפריל','מאי','יוני–אוגוסט']
 const phase=s=>[0,2,2,3,3,4,5,5,5,0,0,1,1][day(s).getMonth()+1]
@@ -65,13 +67,16 @@ const phaseTexts=['במשחק מוכר הציעי ניסיון ראשון ללא
 function suggest(k,n,s){
  let gs=K(k).goals,c=gs.length,idx=Math.max(0,Math.round((day(sun(s))-day('2026-08-30'))/604800000)),focus=db.focus[k]?.[n]
  let g=focus!==undefined&&focus!==''?+focus:k===0?n*3+idx%3:(idx*2+n)%c
- let a=gs[g].activity,p=phase(s),focusText=db.phases[k]?.[p]??K(k).phaseNotes?.[p]
+ return fullPlan(k,g,s)
+}
+function fullPlan(k,g,s){
+ let a=K(k).goals[g].activity,p=phase(s),focusText=db.phases[k]?.[p]??K(k).phaseNotes?.[p]
  return {goal:g,title:a[1],stuff:a[2],steps:(focusText?'מוקד לתקופה · '+focusText+'\n\n':'')+'5 דקות · בחירה והצגת המטרה במשחק.\n10 דקות · '+a[3]+'\n5 דקות · הפוגת תנועה או בחירת תפקיד.\n10 דקות · '+(p<2?a[4]:p===3?a[5]:p===4?a[6]:phaseTexts[p])+'\n10 דקות · '+(p===4?a[5]:a[6])+'\n5 דקות · מה הצליח היום? בחרו מה תרצו לנסות שוב.',peer:false}
 }
-function start(){mode='week';filter=-1;kid=0;when=today();if(day(when).getDay()>2)when=move(when,7-day(when).getDay());wk=sun(when);dirty=false;view=0;render()}
-function layout(s){app.innerHTML='<div class="top"><header>'+logo+'<nav>'+titles.map((t,i)=>B(icon(i)+t,'go('+i+')',view===i?'on':'')).join('')+'</nav>'+B(icon(5)+(demo?'יציאה':'נעילה'),'lock()','small')+'</header></div><main><div class="stack">'+(demo?'<div class="hint">הדגמה בלבד · נתונים בדויים. השינויים יימחקו ביציאה.</div>':'')+s+'</div></main>';window.scrollTo(0,0)}
-function go(i){if(!leave())return;view=i;active='';render()}
-function render(){[journal,schedule,program,reports,backup][view]()}
+function start(){mode='week';filter=-1;kid=0;when=today();if(day(when).getDay()>2)when=move(when,7-day(when).getDay());wk=sun(when);dirty=false;view=0;onboarding=false;if(!demo&&!db.setup)return setupIntro();if(!demo&&db.setup===1){onboarding=true;view=1}render()}
+function layout(s){resetShots();app.innerHTML='<div class="top"><header>'+logo+'<nav>'+[0,1,2,5,3,4].map(i=>B(icon(i===5?6:i)+titles[i],'go('+i+')',view===i?'on':'')).join('')+'</nav>'+B(icon(5)+(demo?'יציאה':'נעילה'),'lock()','small')+'</header></div><main><div class="stack">'+(demo?'<div class="hint">הדגמה בלבד · נתונים בדויים. השינויים יימחקו ביציאה.</div>':'')+s+'</div></main>';window.scrollTo(0,0)}
+function go(i){if(!leave())return;onboarding=false;view=i;active='';render()}
+function render(){[journal,schedule,program,reports,backup,activities][view]()}
 function changeWeek(n){if(!leave())return;wk=move(wk,7*n);when=move(when,7*n);render()}
 function weekbar(){return '<div class="between">'+B('שבוע קודם','changeWeek(-1)','small')+'<b><bdi>'+move(wk,1).split('-').reverse().slice(0,2).join('.')+' – '+move(wk,2).split('-').reverse().join('.')+'</bdi></b>'+B('שבוע הבא','changeWeek(1)','small')+'</div>'}
 function daymode(v){mode=v;when=move(today(),v==='tomorrow'?1:0);wk=sun(when);journal()}
@@ -83,7 +88,7 @@ function journal(){
  layout('<div class="hero"><div><h1>'+(mode==='week'?'השבוע שלי':date(when))+'</h1><p>'+count+' יחידות ביומן · '+done+' בוצעו · '+shown.filter(s=>!rec(s)).length+' ללא תיעוד</p></div>'+B('עריכת השיבוץ','go(1)')+'</div><div class="grid"><div class="row">'+['היום','מחר','השבוע'].map((x,i)=>{let m=['today','tomorrow','week'][i];return B(x,"daymode('"+m+"')",mode===m?'chosen':'')}).join('')+'</div>'+kidsel(filter,'filter=+this.value;journal()',true)+'</div>'+(mode==='week'?weekbar():'')+
  '<div class="'+(days.length===2?'grid':'stack')+'">'+days.map(d=>box('<h2>'+date(d)+'</h2>'+(shown.some(s=>s.date===d)?shown.filter(s=>s.date===d).map(slot).join(''):'<p class="muted">אין מפגש משובץ ליום זה.</p>'+(day(d).getDay()===1||day(d).getDay()===2?B('שיבוץ מפגש','go(1)','small'):'')))).join('')+'</div>'+
  (next.length&&!count?box('<h3>המפגש הבא · '+date(next[0].date)+'</h3>'+slot(next[0])):'')+
- (material.length?box('<h3>מה להכין מראש</h3>'+material.map(m=>'<label class="checkline"><input type="checkbox">'+esc(m)+'</label>').join('')):'')+
+ (material.length?box('<div class="between"><h3>הכנות לשבוע</h3>'+B('לרשימת ההכנות','prepShortcut()','small')+'</div><p>'+readyTotal(shown.filter(s=>!rec(s)))+'</p>'+material.map(m=>'<p>• '+esc(m)+'</p>').join('')):'')+
  (waiting.length?box('<details><summary>מפגשים קודמים שממתינים לתיעוד ('+waiting.length+')</summary>'+waiting.reverse().map(slot).join('')+'</details>'):'')+
  (!a.length&&db.template?B('טעינת התבנית השבועית','go(1)'):''))
 }
@@ -91,9 +96,9 @@ function slot(s){let r=rec(s);return '<div class="slot"><time>'+time(s.m)+'<br><
 function schedule(src=list(wk)){
  let times=[['','שעה']];for(let t=480;t<=675;t+=5)times.push([t,time(t)])
  let prev=list(move(wk,-7))
- layout('<div><h1>שיבוץ שבועי</h1><p class="muted">שני ושלישי · 08:00–12:00 · כל שורה היא 45 דקות. אפשר להשאיר שורות ריקות.</p></div>'+weekbar()+'<div class="row">'+(db.template?B('שימוש בתבנית','useTemplate(0)'):'')+(prev.length?B('העתקת שבוע קודם','useTemplate(1)'):'')+'</div><div class="stack" data-edit><div class="grid">'+db.kids.map((k,i)=>box('<div class="between"><h2>'+esc(k.name)+'</h2><small>'+esc(k.garden)+' · עד '+quotas[i]+' יחידות</small></div>'+Array.from({length:quotas[i]},(_,n)=>{
+ layout((onboarding?'<div class="soft"><h3>שלב 2 מתוך 2 · קביעת שעות</h3><p>הזיני שעות שיתאימו לך. אפשר להתחיל גם בשבוע חלקי.</p><div class="row">'+B('חזרה לשמות','if(leave())setupIntro()','small')+B('אשבץ בהמשך','skipTimes()','small')+'</div></div>':'')+'<div><h1>שיבוץ שבועי</h1><p class="muted">שני ושלישי · 08:00–12:00 · כל שורה היא 45 דקות. אפשר להשאיר שורות ריקות.</p></div>'+weekbar()+'<div class="row">'+(db.template?B('שימוש בתבנית','useTemplate(0)'):'')+(prev.length?B('העתקת שבוע קודם','useTemplate(1)'):'')+'</div><div class="stack" data-edit><div class="grid">'+db.kids.map((k,i)=>box('<div class="between"><h2>'+esc(k.name)+'</h2><small>'+esc(k.garden)+' · עד '+quotas[i]+' יחידות</small></div>'+Array.from({length:quotas[i]},(_,n)=>{
  let x=src.find(s=>s.k===i&&s.n===n),j=i+'_'+n,fix=list(wk).some(s=>s.k===i&&s.n===n&&rec(s)),attr=(t)=>'aria-label="'+esc(k.name)+' '+t+' '+(n+1)+'" onchange="preview()" '+(fix?'disabled':'')
- return '<div class="row"><b>'+(n+1)+'</b><div class="grow">'+select('d'+j,[['','ללא שיבוץ'],[1,'שני'],[2,'שלישי']],x?day(x.date).getDay():'',attr('יום'))+'</div><div class="grow">'+select('t'+j,times,x?.m??'',attr('שעה'))+'</div>'+B(fix?icon(5):'ניקוי',fix?"toast('שיבוץ מתועד נעול לשמירת ההיסטוריה')":"clearSlot('"+j+"')",'small')+'</div>'}).join(''))).join('')+'</div><div id="preview" aria-live="polite"></div><label class="checkline"><input type="checkbox" id="template">שמירה גם כתבנית לשבועות הבאים</label></div><div class="sticky between"><b id="count"></b>'+B('שמירת שבוע','saveWeek()','primary')+'</div>');preview()
+ return '<div class="row"><b>'+(n+1)+'</b><div class="grow">'+select('d'+j,[['','ללא שיבוץ'],[1,'שני'],[2,'שלישי']],x?day(x.date).getDay():'',attr('יום'))+'</div><div class="grow">'+select('t'+j,times,x?.m??'',attr('שעה'))+'</div>'+B(fix?icon(5):'ניקוי',fix?"toast('שיבוץ מתועד נעול לשמירת ההיסטוריה')":"clearSlot('"+j+"')",'small')+'</div>'}).join(''))).join('')+'</div><div id="preview" aria-live="polite"></div><label class="checkline"><input type="checkbox" id="template" '+(onboarding?'checked':'')+'>שמירה גם כתבנית לשבועות הבאים</label></div><div class="sticky between"><b id="count"></b>'+B('שמירת שבוע','saveWeek()','primary')+'</div>');preview()
 }
 function clearSlot(j){$('d'+j).value=$('t'+j).value='';dirty=true;preview()}
 function useTemplate(prev){if(dirty&&!confirm('להחליף את השיבוץ שטרם נשמר?'))return;let a=prev?list(move(wk,-7)):db.template,fixed=list(wk).filter(s=>rec(s));schedule([...fixed,...a]);dirty=true}
@@ -114,7 +119,7 @@ function preview(){
 function saveWeek(){let a=preview();if(!a)return toast('בדקי את ההתראות מתחת לשיבוץ')
  let old=list(wk);if(old.some(s=>s.custom&&!a.some(x=>x.k===s.k&&x.n===s.n))&&!confirm('הסרת שורה תמחק את התכנון המותאם שטרם תועד בה. להמשיך?'))return
  let temp=$('template').checked
- save(d=>{if(temp)d.template=structuredClone(a);d.weeks[wk]=a.map(s=>{let x=old.find(y=>s.k===y.k&&s.n===y.n);return {...s,plan:x?.plan||suggest(s.k,s.n,s.date),custom:x?.custom||false}})},()=>{view=0;mode='week';filter=-1;journal()})}
+ save(d=>{d.setup=2;if(temp)d.template=structuredClone(a);d.weeks[wk]=a.map(s=>{let x=old.find(y=>s.k===y.k&&s.n===y.n);return {...s,ready:x?.ready||[],plan:x?.plan||suggest(s.k,s.n,s.date),custom:x?.custom||false}})},()=>{onboarding=false;view=0;mode='week';filter=-1;journal()})}
 
 function findSlot(x){return Object.values(db.weeks).flat().find(s=>id(s)===x)}
 const outcomes=['לא נבדק','טרם הצליח','חלקי','הצליח'],helps=['לא תועד','עצמאי','רמז חזותי','רמז מילולי','הדגמה','תיווך מלא'],states=['בוצע','בוטל','היעדרות'],partners=['פרטני','עם ילד נוסף','עם כמה ילדים']
@@ -131,27 +136,31 @@ function meeting(x){
  if(!leave())return
  let s=findSlot(x);if(!s)return;active=x;let {k,date:d,plan:p}=s,r=rec(s),c=K(k),g=c.goals[p.goal],a=g.activity,prior=hist(k).filter(v=>v.state==='בוצע'&&(v.date<d||v.date===d&&v.m<s.m)),last=prior.at(-1)
  let plan='<h2>התכנון'+(r?' שנשמר':'')+'</h2><div class="plan"><b>'+esc(p.title)+'</b><p>'+esc(a[0])+' · '+(p.peer?'בשיתוף חברים':'פרטני')+'</p><b>ציוד</b><p>'+esc(p.stuff)+'</p><div class="pre">'+esc(p.steps)+'</div></div><details><summary>מה לבדוק ואיך להתאים</summary><p>'+esc(g.measure)+'</p><p>'+esc(g.refine)+'</p><p><b>אם נדרש סיוע</b> · '+esc(a[4])+'</p><p><b>להרחבה</b> · '+esc(a[5])+'</p>'+esc(advice(k,p.goal,prior))+'</details>'
- if(!r)plan+='<details data-edit><summary>שינוי התכנון לפני המפגש</summary><label>יעד מרכזי'+select('pg',options(c.goals.map(g=>g.activity[0])),p.goal,'onchange="fillPlan()"')+'</label>'+field('פעילות','pt',p.title,1)+field('ציוד','pm',p.stuff)+field('מהלך','ps',p.steps,8)+'<label><input type="checkbox" id="pp" '+(p.peer?'checked':'')+'>הזמנת חברים</label>'+B('שמירת התכנון','savePlan()','primary')+'</details>'
+ plan+='<div class="soft" style="margin-block:12px">'+prepHTML(s)+'</div><div class="plan"><b>מוקד התצפית</b><p>'+esc(g.refine||g.measure)+'</p></div>'
+ if(!r)plan+='<details data-edit><summary>שינוי התכנון לפני המפגש</summary><label>יעד מרכזי'+select('pg',options(c.goals.map(g=>g.activity[0])),p.goal,'onchange="fillPlan()"')+'</label>'+field('פעילות','pt',p.title,1)+field('ציוד','pm',p.stuff)+field('הכנה מראש','pmake',prepInfo(s).make)+field('מהלך','ps',p.steps,8)+'<label><input type="checkbox" id="pp" '+(p.peer?'checked':'')+'>הזמנת חברים</label>'+B('שמירת התכנון','savePlan()','primary')+'</details>'
  let form='<h2>מה קרה בפועל?</h2><div class="grid split"><label>מצב'+select('state',options(states),Math.max(0,states.indexOf(r?.state)),'onchange="showActual()"')+'</label><label>הרכב בפועל'+select('partner',options(partners),r?.partner??(p.peer?1:0))+'</label></div>'+field('פעילות בפועל או סיבת ביטול','actual',r?.actual,3)+B('העתקת שם הפעילות מהתכנון',"$('actual').value=$('actual').value||findSlot(active).plan.title;dirty=true",'small')+
- '<div id="actualPart"><p style="margin-top:18px"><b>תצפית לפי יעד</b></p><p class="muted">אפשר לתעד גם יעד שלא תוכנן. ״לא נבדק״ לא ייספר כחוסר הצלחה.</p>'+
+ '<div id="actualPart">'+photoSection(s)+'<p style="margin-top:18px"><b>תצפית לפי יעד</b></p><p class="muted">אפשר לתעד גם יעד שלא תוכנן. ״לא נבדק״ לא ייספר כחוסר הצלחה.</p>'+
  [p.goal,...c.goals.map((g,i)=>i).filter(i=>i!==p.goal)].map(i=>{let o=r?.obs[i],g=c.goals[i];return '<details '+(i===p.goal||o?'open':'')+'><summary>'+esc(g.activity[0])+(i===p.goal?' · בתכנון':'')+'</summary><small>'+esc(g.refine||g.measure)+'</small><div class="grid split"><label>ביצוע'+select('o'+i,options(outcomes),o?.score||0)+'</label><label>תיווך'+select('h'+i,options(helps),o?.help||0)+'</label></div>'+field('עדות קצרה, לדוגמה מספר ניסיונות או ציטוט','e'+i,o?.ev,2)+'</details>'}).join('')+field('תגובה ושיתוף פעולה','response',r?.response)+field('רפלקציה שלי · מה עזר ומה אשנה?','reflect',r?.reflect,3)+field('במפגש הבא כדאי…','next',r?.next)+'</div>'
  layout('<div class="between"><div><h1>'+esc(c.name)+'</h1>'+date(d)+' · '+span(s.m)+' · '+esc(c.garden)+'</div>'+B('חזרה ליומן','go(0)')+'</div>'+(last?'<div class="soft"><b>בפעם הקודמת · '+date(last.date)+'</b><div class="pre">'+esc(last.actual)+'</div><b>להמשך</b> · '+esc(last.next||'לא נרשמה המלצה')+'</div>':'')+'<div class="grid">'+box(plan)+'<div class="stack" data-edit id="actualForm">'+box(form)+'<div class="sticky">'+B(r?'עדכון התיעוד':'שמירת התיעוד','saveMeeting()','primary wide')+'</div></div></div>')
+ shots=structuredClone(r?.photos||[]);photoRender()
  $('actualForm').oninput=()=>{$('actualForm').dataset.dirty='yes'};showActual()
 }
 function showActual(){$('actualPart').hidden=val('state')!=='0'}
-function fillPlan(){let s=findSlot(active),g=+val('pg'),a=K(s.k).goals[g].activity;$('pt').value=a[1];$('pm').value=a[2];$('ps').value='פתיחה ובחירה משותפת.\n'+a[3]+'\nבמידת הצורך · '+a[4]+'\nהפוגה ותנועה.\n'+a[6]+'\nסיכום ובחירת המשך.';dirty=true}
-function draftPlan(){return {goal:+val('pg'),title:val('pt'),stuff:val('pm'),steps:val('ps'),peer:$('pp').checked}}
+function fillPlan(){let s=findSlot(active),p=fullPlan(s.k,+val('pg'),s.date);$('pt').value=p.title;$('pm').value=p.stuff;$('pmake').value=prepInfo({...s,plan:p}).make;$('ps').value=p.steps;dirty=true}
+function draftPlan(){let p={goal:+val('pg'),title:val('pt'),stuff:val('pm'),steps:val('ps'),peer:$('pp').checked},s=findSlot(active);if(s.plan.make||val('pmake')!==prepInfo(s).make)p.make=val('pmake');return p}
 function savePlan(){let s=findSlot(active),p=draftPlan();if(!p.title||!p.steps)return toast('יש למלא שם פעילות ומהלך')
  if($('actualForm').dataset.dirty)return toast('התחלת בתיעוד. שמירת התיעוד תשמור גם את התכנון.')
- save(d=>{let q=d.weeks[sun(s.date)].find(y=>id(y)===active);q.plan=p;q.custom=true},()=>meeting(active))}
-function saveMeeting(){
+ save(d=>{let q=d.weeks[sun(s.date)].find(y=>id(y)===active);if(q.plan.title!==p.title||q.plan.stuff!==p.stuff||q.plan.make!==p.make)q.ready=[];q.plan=p;q.custom=true},()=>meeting(active))}
+function saveMeeting(){if(photoBusy)return toast("המתיני לסיום טעינת התמונה")
  let s=findSlot(active),p=rec(s)?s.plan:draftPlan(),r={k:s.k,m:s.m,date:s.date,id:active,partner:+val('partner'),state:states[+val('state')],actual:val('actual'),response:val('response'),reflect:val('reflect'),next:val('next'),obs:{}}
  if(!p.title||!p.steps)return toast('נדרש תכנון מלא לפני שמירה')
  if(r.state==='בוצע'&&s.date>today()&&!confirm('זהו תאריך עתידי. האם התיעוד שייך לתאריך הזה?'))return
+ r.photos=structuredClone(shots)
+ if(r.state!=='בוצע'&&r.photos.length)return toast('הסירי תמונות לפני סימון ביטול או היעדרות')
  if(!r.actual)return toast('כתבי מה נעשה או מדוע המפגש לא התקיים')
  K(s.k).goals.forEach((g,i)=>{let score=+val('o'+i),help=+val('h'+i),ev=val('e'+i);if(score||help||ev)r.obs[i]={score,help,ev}})
  if(!rec(s)&&JSON.stringify(p)!==JSON.stringify(s.plan)&&!confirm('שינית גם את התכנון. לשמור את הנוסח החדש כתכנון הסופי ולתעד מולו?'))return
- save(d=>{let q=d.weeks[sun(s.date)].find(y=>id(y)===active);q.plan=p;q.custom=true;d.records[active]=r},()=>{wk=sun(s.date);mode='week';view=0;filter=-1;journal()})
+ save(d=>{let q=d.weeks[sun(s.date)].find(y=>id(y)===active);if(q.plan.title!==p.title||q.plan.stuff!==p.stuff||q.plan.make!==p.make)q.ready=[];q.plan=p;q.custom=true;d.records[active]=r},()=>{wk=sun(s.date);mode='week';view=0;filter=-1;journal()})
 }
 function picker(){return kidsel(kid,'if(leave()){kid=+this.value;render()}else this.value=kid')}
 function program(){
@@ -194,13 +203,107 @@ function reports(){let h=hist(kid).filter(x=>x.date>=from&&x.date<=until),r=db.r
 function refreshReport(){if(!val('from')||!val('until')||val('from')>val('until'))return toast('בדקי את טווח התאריכים');if(!leave())return;from=val('from');until=val('until');kind=+val('kind');reports();$('draft').scrollIntoView({block:'center'})}
 function storeReport(){let t=val('draft');if(!t)return toast('הטיוטה ריקה');if(val('from')!==from||val('until')!==until||+val('kind')!==kind)return toast('יש להפיק טיוטה לפי הטווח והסוג שנבחרו');save(d=>d.reports.push({text:t,k:kid,from,until,kind}),reports)}
 function printReport(i){let node=document.createElement('div');node.className='pre';node.textContent=i===undefined?val('draft'):db.reports[i].text;app.hidden=true;document.body.append(node);window.print();node.remove();app.hidden=false}
-function backup(){layout('<h1>גיבוי ופרטיות</h1>'+box('<h2>עותק מוצפן</h2><p>'+(db.updated?'שמירה אחרונה · '+new Date(db.updated).toLocaleString('he-IL'):'זהו עותק הפתיחה.')+'</p><p>לפני מעבר למכשיר אחר הורידי גיבוי ושמרי בתיקייה פרטית. במכשיר השני טעני את הקובץ במסך הכניסה. הטעינה מחליפה את העותק המקומי ואינה ממזגת שינויים.</p>'+B('הורדת גיבוי מוצפן','download()','primary')+'<p class="muted" style="margin-top:14px">שמירה בדפדפן בלבד. מחיקת נתוני אתר עלולה למחוק את העותק הזה. שמרי גיבוי עדכני. נעילה אוטומטית אחרי 15 דקות ללא פעילות עלולה למחוק שינויים שלא נשמרו.</p>')+
+function backup(){layout('<h1>הגדרות</h1>'+box('<h2>הילדים והגנים</h2>'+B('עריכת שמות ושעות','setupIntro()'))+box('<h2>עותק מוצפן</h2><p>'+(db.updated?'שמירה אחרונה · '+new Date(db.updated).toLocaleString('he-IL'):'זהו עותק הפתיחה.')+'</p><p>לפני מעבר למכשיר אחר הורידי גיבוי ושמרי בתיקייה פרטית. במכשיר השני טעני את הקובץ במסך הכניסה. הטעינה מחליפה את העותק המקומי ואינה ממזגת שינויים.</p>'+B('הורדת גיבוי מוצפן','download()','primary')+'<p class="muted" style="margin-top:14px">שמירה בדפדפן בלבד. מחיקת נתוני אתר עלולה למחוק את העותק הזה. שמרי גיבוי עדכני. נעילה אוטומטית אחרי 15 דקות ללא פעילות עלולה למחוק שינויים שלא נשמרו.</p>')+
  box('<h2>החלפת סיסמה במכשיר הזה</h2><p>בחרי סיסמה ייחודית של 12 תווים ומעלה. הגיבויים שכבר הורדת נשארים עם הסיסמה הקודמת.</p><label>סיסמה חדשה<input id="pass1" type="password" autocomplete="new-password"></label><label>שוב לאימות<input id="pass2" type="password" autocomplete="new-password"></label>'+B('שמירה והורדת גיבוי חדש','rekey()'))+
  box('<h2>איך מתחילים?</h2><p>בשיבוץ בחרי יום ושעה ושמרי. ביומן פתחי מפגש, התאימי את התכנון ושמרי אותו. בתום המפגש מלאי מה נעשה ודרגי רק מה שנבדק.</p><p>בתוכניות תוכלי לשנות את המיקוד לתקופה ולצרף קישור פרטי. בהערכה בחרי טווח, הפיקי טיוטה וערכי אותה לפני השימוש.</p><p>המלצות נוצרות במכשיר לפי תיעוד וכללים, ללא שליחת נתונים למודל חיצוני. אין להזין פרטים מזהים של חברים שהצטרפו למפגש.</p>'))}
 function rekey(){let a=$('pass1').value;if(demo)return toast('לא זמין בהדגמה');if(a.length<12||a!==$('pass2').value)return toast('נדרשות שתי סיסמאות זהות של 12 תווים לפחות');save(()=>{},()=>{backup();download()},a)}
+const preparations=new Map([["סיפור בשלוש תמונות",["10","ציירי על כרטיסים נפרדים פרוסת לחם, מריחה וסגירת הכריך. הוסיפי בהמשך שטיפת ידיים ואריזה. סמני סדר בגב.","הציגי את השלבים בפנטומימה ובקשי מהילדה לביים אותך."]],["רכבת המילים",["8","חתכי ארבעה חלונות נייר לקרונות. בחרי תמונות של בובה, בננה, ים וחם. הפרידי את משימת ההברות מצליל הסיום.","צעדו צעד לכל הברה ובדקו מה שומעים בסוף ״ים״ ו״חם״."]],["שלט לפינת הבנייה",["7","כתבי כל אות מהשם על כרטיס נפרד ובנוסף הכיני רצועה עם השם השלם. הכיני מעטפה בסדר מעורב.","כתבי שתי אותיות על לוח מחיק ובקשי למצוא אחת מהן."]],["מחסן הלבנים",["8","הכיני כרטיסי הזמנה עם מספר בחזית ונקודות בגב לבדיקה. ספרי מראש עשר לבנים זהות.","כתבי מספר על פתק ובנו מגדל מחפצים זמינים."]],["שתי חצרות",["5","קפלי דף גדול לשניים וסמני שורה לזוגות. הכיני סבבים של שלוש מול שלוש, ארבע מול שלוש וחמש מול שש.","השתמשו באצבעות שתי הידיים ובדקו התאמה בזוגות."]],["תחנת האוטובוס",["10","ציירי עשרה מושבים. הכיני שלושה כרטיסי נסיעה עם קבוצות של 2 ועוד 1, 3 ועוד 2, 4 ועוד 3.","הסיעו אצבעות מתחנה לתחנה ומנו את הנוסעים."]],["בונים לפי הצעה",["5","בחרי שתי תמונות של גשר ומגדל. הכיני משפט הזמנה ותשובה אפשרית ותאמי מראש מתי אפשר לצרף חבר.","הציעי רעיון בציור ובקשי לבחור אם להצטרף או להציע חלופה."]],["מתכננים עיר",["8","ציירי כרטיס פה וכרטיס אוזן. הגדירי שטח קטן לעיר וסמני לעצמך ארבע משבצות לתיעוד חילופי תור.","העבירו חפץ שמסמן את תור הדיבור ותכננו עיר דמיונית."]],["מי משתמש בקובייה?",["5","הכיני שלושה פתקים עם מצבי תור, הצטרפות וסירוב. הניחי חפץ אחד בין שתי בובות.","שחקו בתפקידים והחליפו מי מציע ומי מגיב."]],["דואר בגן",["10","סמני ארבע מעטפות באותיות שנבחרו. הכיני לכל אחת זוג כרטיסים תואם וערבבי.","ציירי תיבות דואר על דף והעבירי אצבע מהאות לתיבה שלה."]],["עורכים שולחן",["5","ציירי שני סמלים לפעולות. כתבי לך שלוש הוראות דו־שלביות ושני את סדר הפעולות ביניהן.","בצעו שתי פעולות גוף לפי סדר ללא אביזרים."]],["הזמנה לבית הקפה",["7","סדרי שתי כוסות ושתי צלחות שנבדלות בצבע או בגודל. הכיני שלוש הזמנות עם שני פרטים בכל אחת.","ציירי כלים על נייר ותנו הוראות הצבעה וצביעה."]],["בלשית בגן",["5","בחרי שלושה חפצים עם מאפיין משותף אחד והכיני שני רמזים עם המילה ״לא״. בדקי שיש תשובה אפשרית.","חפשו בחדר חפץ שאינו עגול והצביעו על מקום להניחו."]],["שביל בתים",["10","ציירי עשרה בתים על פס נייר. גזרי ספרות נפרדות, סדרי אותן והסתירי אחת לפני כל סבב.","כתבי רצף חלקי על הלוח והשאירי בית ריק."]],["מכינים מקום לכולם",["4","אספי עשרה פריטים גדולים. השאירי שלושה בחוץ והשאר בסל נפרד. סמני משטח לפריטים שנספרו.","מנו כיסאות בחדר והצביעו פעם אחת על כל כיסא."]],["מכולת קטנה",["8","הכיני כרטיסי הזמנה, סל ריק ושורת עשר משבצות. שימי בכל סבב רק את הפריטים הדרושים.","הזמינו מחיאות כף לפי מספר והחליפו תפקידים."]],["חנות צבעונית",["5","בחרי שני זוגות חפצים בצבע זהה ששמותיהם במין דקדוקי שונה. הכיני ארבעה צירופי תיאור.","חפשו בחדר חפצים באותו צבע ותארו אותם."]],["מי עבר לחנות אחרת?",["6","הכיני שתי קבוצות בנות שלושה פריטים. ערבבי פריט אחד ובחרי מסיח דומה בצבע אך שונה בתפקיד.","אמרי שלוש מילים מוכרות ושאלי איזו לא שייכת ומדוע."]],["מה עושה הדמות?",["5","הניחי על מגש כלים להדגמת מזיגה, ערבוב וניגוב. בחרי פועל נוסף מתוך שגרת הגן.","הדגימי פעולות בפנטומימה ובקשי לתאר אותן."]],["חניה לפי מספר",["8","שרטטי חניות על קרטון וגזרי שלטים שניתנים להחלפה לפי טווח הספרות האישי. ערבבי אחרי כל תור.","כתבי ספרות על דף והחני לידן מכונית דמיונית."]],["נהג האוטובוס",["6","הכיני כרטיסי תחנה לפי הטווח האישי ושתי ערמות בסדר שונה. הכיני דף לרישום שיום ללא דגם.","כתבי בכל פעם ספרה אחרת על לוח ושאלי באיזו תחנה עוצרים."]],["מפה למכונית",["5","שרטטי דגם של כביש וכיכר. השאירי שטח פנוי להעתקה לצד הדגם והכיני נקודות עזר לפי הצורך.","ציירו באוויר בתנועה רחבה ועברו לציור באצבע על משטח."]],["שביל של נייר",["8","הכיני רצועות רחבות עם קו ישר קצר, קו שבור וקו מעוקל. ודאי שיש משטח יציב ומספרי ילדים מתאימים להשגחה צמודה.","אם אין אפשרות לגזור בהשגחה, עברו באצבע על הקו. אל תדרגי זאת כגזירה."]],["מוסך מצויר",["5","הצמידי נייר למשטח אנכי בגובה נוח והניחי שני צבעים קצרים ובצק במגש.","ציירו שבילים על דף בשולחן והשוו נוחות בין שני כלי ציור."]],["משימה לבחירה",["5","הכיני שתי אפשרויות קצרות, דוגמת תוצר וכרטיסי התחלה וסיום. הגדירי צעד אחד לכל כרטיס.","הציעי שתי משימות סידור קצרות עם סיום נראה לעין."]],["שליח בגן",["4","בחרי יעד למשלוח, סדרי שלושה פריטים וכתבי שלוש הוראות קצרות. הכיני מקום לסימון מספר הפניות.","בקשי להצביע על יעד בחדר או לגשת אליו אחרי פנייה אחת."]],["רמזור המשחק",["5","ציירי סימן עצור וסימן התחלה בצורות שונות, סמני קו זינוק ובדקי שהמסלול פנוי.","השתמשי בכף יד פתוחה לעצירה ובתנועת יד להתחלה."]]])
+let onboarding=false,activityTab=0
+function setupIntro(){
+ onboarding=true
+ app.innerHTML='<main data-edit class="stack"><div class="between">'+logo+B(demo?'סיום הדגמה':'יציאה','lock()')+'</div><section class="hero"><div><p>שלב 1 מתוך 2 · היכרות</p><h1>הילדים והגנים שלי</h1><p>בחרי שמות לתצוגה או כינויים. לכל כרטיס משויכת תוכנית משלו. שינוי שם לא מחליף את התוכנית.</p></div></section><div class="grid">'+db.kids.map((c,i)=>box('<div class="between"><span class="badge c'+i+'">'+(i+1)+'</span><b>'+c.goals.length+' יעדים · עד '+quotas[i]+' יחידות בשבוע</b></div><label>שם או כינוי<input autocomplete="off" maxlength="45" id="nm'+i+'" value="'+esc(c.name)+'"></label><label>גן<input autocomplete="off" maxlength="45" id="kg'+i+'" value="'+esc(c.garden)+'"></label><small>'+esc([...new Set(c.goals.map(g=>g.area))].join(' · '))+'</small>')).join('')+'</div><div class="sticky between"><span>אפשר לעדכן בהמשך</span>'+B('שמירה ומעבר לשיבוץ','finishNames()','primary')+'</div></main>';window.scrollTo(0,0)
+}
+function finishNames(){
+ let names=db.kids.map((_,i)=>[val('nm'+i),val('kg'+i)])
+ if(names.some(row=>row.some(x=>!x)))return toast('מלאי שם וגן לכל כרטיס')
+ if(new Set(names.map(r=>r.join('/'))).size!==names.length)return toast('בחרי כינויים שונים באותו גן')
+ save(d=>{names.forEach(([name,garden],i)=>Object.assign(d.kids[i],{name,garden}));d.setup=1},()=>{view=1;schedule()})
+}
+function skipTimes(){if(!leave())return;save(d=>d.setup=2,()=>{onboarding=false;go(0)})}
+function printGame(k,i){
+ const g=K(k).goals[i],a=g.activity,prep=preparations.get(a[1]);let t=a[1],cards=[],extra='',size=27
+ const num=Array.from({length:10},(_,j)=>String(j+1)),dots=n=>'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;direction:ltr">'+Array.from({length:10},(_,i)=>'<i style="width:14px;height:14px;border:1px solid #4b625e;border-radius:50%;background:'+(i<n?'#183737':'white')+';print-color-adjust:exact">'+(i<n?'●':'')+'</i>').join('')+'</div>'
+ if(['מכולת קטנה','מחסן הלבנים','שביל בתים','מכינים מקום לכולם','חניה לפי מספר','נהג האוטובוס'].includes(t)){
+ let n=t==='חניה לפי מספר'||t==='נהג האוטובוס'?(g.activity[0].endsWith('3')?3:5):10
+ cards=num.slice(0,n).concat(num.slice(0,n).map(m=>dots(+m)))
+ }else if(t==='שתי חצרות'){cards=[3,3,4,3,5,6].map(dots).concat(['יותר','פחות','שווה'])}
+ else if(t==='תחנת האוטובוס')cards=['2 + 1','3 + 2','4 + 3','5 + 1','2 + 3','4 + 4'].map(v=>'<bdi dir="ltr">'+v+'</bdi>').concat([3,5,7,6,5,8].map(dots))
+ else if(t==='רמזור המשחק')cards=['🛑 עצירה','▶ התחלה','✋ המתנה','התור שלי','התור שלך','סיום']
+ else if(t==='דואר בגן'||t==='שלט לפינת הבנייה'){let chars=t==='דואר בגן'?['א','ב','ג','ד']:Array.from(K(k).name.replace(/\s/g,'')).slice(0,8);cards=chars.concat(chars).map(esc)}
+ else if(t==='מתכננים עיר'||t==='בונים לפי הצעה'||t==='מי משתמש בקובייה?')cards=['👂 הקשבה','💬 דיבור','✋ רגע','אפשר להצטרף?','יש לי הצעה','מה דעתך?','אחרי התור שלך','אפשר יחד?','לא עכשיו, תודה']
+ else if(t==='רכבת המילים')cards=['🧸 בובה','🍌 בננה','🌊 ים','☀️ חם','🐟 דג','🪜 סולם','🚃','🚃','🚃']
+ else if(t==='סיפור בשלוש תמונות')cards=['🍞','🧈 🥄','🥪','🧼 👐','🎒','מה קרה?','בהתחלה','אחר כך','בסוף']
+ else if(t==='שביל של נייר'||t==='מפה למכונית'||t==='מוסך מצויר'){extra=['M25 65 H580','M25 65 L145 25 L260 100 L390 26 L580 65','M25 65 Q90 3 170 65 T320 65 T470 65 T580 55'].map(d=>'<svg viewBox="0 0 610 130" style="width:100%;border:1px dashed #999;margin-top:16px"><path d="'+d+'" stroke="#45635a" stroke-width="7" fill="none"/><circle cx="25" cy="65" r="11" fill="black"/></svg>').join('')}
+ else if(['הזמנה לבית הקפה','עורכים שולחן','בלשית בגן','שליח בגן'].includes(t))cards=['🥛 כוס','🍽️ צלחת','🥄 כף','🔴 אדום','🔵 כחול','🟡 צהוב','גדול','קטן','לא','ראשית','אחר כך','סיום']
+ else if(['מה עושה הדמות?','חנות צבעונית','מי עבר לחנות אחרת?'].includes(t))cards=['⚽ כדור','🧊 קובייה','🥣 קערה','🥄 כף','🚗 מכונית','🚌 אוטובוס','מוזגים','מערבבים','מנגבים','אדום','אדומה','מה שונה?']
+ else cards=['בחירה','התחלה','תורי','תורך','הפסקה','סיום']
+ let node=document.createElement('div');node.dir='rtl';node.innerHTML='<h1>'+esc(t)+'</h1><p>כרטיסי עזר לגזירה · השתמשי בכרטיסים המתאימים לשלב הנוכחי.</p><p>'+esc(prep?.[1]||a[2])+'</p><div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px">'+cards.map(c=>'<div style="height:28mm;padding:6px;display:flex;justify-content:center;align-items:center;text-align:center;font-weight:bold;font-size:'+size+'px;border:1px dashed #567;break-inside:avoid">'+c+'</div>').join('')+'</div>'+extra
+ app.hidden=true;document.body.append(node);try{window.print()}finally{node.remove();app.hidden=false}
+}
+function planCard(i,g){
+ const a=g.activity,[mins,make,alt]=preparations.get(a[1])||['5','הכיני את הציוד על שולחן פנוי.','בצעו את הפעילות בדמיון.']
+ return '<div class="between"><span class="tag">'+esc(g.area)+'</span><small>כ־'+mins+' דק׳ הכנה</small></div><h2 style="margin-top:12px">'+esc(a[1])+'</h2><p>'+esc(a[0])+'</p><div class="soft"><b>להכין מראש</b><p>'+esc(make)+'</p><b>להביא לגן</b><div>'+esc(a[2])+'</div></div><details><summary>איך משחקים ומה בודקים?</summary><p>'+esc(a[3])+'</p><p><b>תמיכה</b> · '+esc(a[4])+'</p><p><b>הרחבה</b> · '+esc(a[5])+'</p><p><b>העברה לגן</b> · '+esc(a[6])+'</p><div class="hint">'+esc(g.refine||g.measure)+'</div></details><details><summary>חלופה ללא הכנה</summary><p>'+esc(alt)+'</p></details>'+B('דף עזר להדפסה','printGame('+kid+','+i+')','small')+'<details><summary>שיבוץ ביומן</summary>'+assignOptions(i)+'</details>'
+}
+function assignOptions(i){
+ let slots=ordered(Object.values(db.weeks).flat().filter(s=>s.k===kid&&!rec(s)&&s.date>=today()))
+ return slots.length?slots.map(s=>B(date(s.date)+' · '+time(s.m)+' · '+esc(s.plan.title),"putActivity('"+id(s)+"',"+i+")",'small wide')).join(''):'<p>קודם קבעי שעה למפגש ביומן.</p>'+B('לשיבוץ','go(1)')
+}
+function putActivity(x,i){
+ let s=findSlot(x);if(!s||rec(s)||!confirm('להחליף את הפעילות המתוכננת במפגש זה?'))return
+ let p=fullPlan(s.k,i,s.date);p.peer=s.plan.peer
+ save(d=>{let q=d.weeks[sun(s.date)].find(y=>id(y)===x);q.plan=p;q.ready=[];q.custom=true},()=>{wk=sun(s.date);view=0;meeting(x)})
+}
+function prepInfo(s){
+ let a=K(s.k).goals[s.plan.goal].activity,t=preparations.get(s.plan.title)||(!s.custom?preparations.get(a[1]):null)
+ return {mins:t?.[0],make:s.plan.make||t?.[1]||'בדקי את מהלך הפעילות והכיני את החומרים מראש.',bring:s.plan.stuff||'לפי התכנון',alt:t?.[2]||'נסי את המשימה בדמיון או בעזרת חפצים מהגן.'}
+}
+function prepHTML(s){
+ let p=prepInfo(s),r=s.ready||[],x=id(s)
+ return '<div class="between"><b>הכנות למפגש</b><span class="tag c1">'+(p.mins?'כ־'+p.mins+' דקות · ':'')+'<span id="ct'+x+'">'+r.filter(Boolean).length+'/2</span></span></div>'+[p.make,p.bring].map((t,i)=>'<label class="checkline"><input type="checkbox" '+(r[i]?'checked':'')+' onchange="checkReady(this,\''+x+'\','+i+')"><b>'+['הכנתי','ארזתי / קיים בגן'][i]+'</b> · '+esc(t)+'</label>').join('')+'<details><summary>אם אין ציוד זמין</summary><p>'+esc(p.alt)+'</p></details>'
+}
+async function checkReady(el,x,i){
+ const checked=el.checked,wasDirty=dirty
+ if(busy){el.checked=!checked;return toast('שמירה בתהליך. נסי שוב בעוד רגע.')}
+ let saved=false;el.disabled=true
+ await save(d=>{let s=d.weeks[sun(x.slice(0,10))].find(y=>id(y)===x);(s.ready??=[])[i]=checked},()=>{saved=true;dirty=wasDirty;$('ct'+x).textContent=findSlot(x).ready.filter(Boolean).length+'/2';if($('readyTotal'))$('readyTotal').textContent=readyTotal(list(wk).filter(y=>!rec(y)))})
+ if(!saved)el.checked=!checked;el.disabled=false
+}
+const readyTotal=rows=>rows.filter(s=>s.ready?.filter(Boolean).length===2).length+' מתוך '+rows.length+' מפגשים מוכנים'
+function activities(){
+ let rows=list(wk).filter(s=>!rec(s))
+ layout('<div class="hero"><div><h1>פעילויות והכנות</h1><p>ממשחק ועד תצפית · זמני ההכנה הם הערכה</p></div></div><div class="row">'+B('מאגר פעילויות','activityTab=0;activities()',activityTab===0?'chosen':'')+B('הכנות לשבוע','activityTab=1;activities()',activityTab===1?'chosen':'')+'</div>'+(activityTab===0?picker()+'<div class="grid">'+K(kid).goals.map((g,i)=>box(planCard(i,g))).join('')+'</div>':weekbar()+'<div class="soft" id="readyTotal">'+readyTotal(rows)+'</div>'+(rows.length?'<div class="grid">'+rows.map(s=>box('<div class="between">'+nameTag(s.k)+'<small>'+date(s.date)+' · '+time(s.m)+'</small></div><h2>'+esc(s.plan.title)+'</h2><p>'+esc(K(s.k).garden)+'</p>'+prepHTML(s)+B('למפגש',"meeting('"+id(s)+"')",'small'))).join('')+'</div>':box('<h2>אין מפגשים להכנה בשבוע הזה</h2>'+B('בחירת ימים ושעות','go(1)')))))
+}
+function prepShortcut(){if(!leave())return;activityTab=1;view=5;activities()}
+function photoSection(s){
+ let x=id(s)
+ return '<div class="rule"></div><h3>תמונות מהמפגש</h3><p class="muted">מומלץ לתעד את התוצר בלי שמות ופנים. צרפי רק תמונות שמותר לך לשמור. תמונה שתצלמי עשויה להישמר גם במכשיר.</p><div id="photos"></div><div class="row">'+B('צילום',"$('cam').click()",'small')+B('בחירה מהגלריה',"$('pick').click()",'small')+'</div><input hidden style="display:none" id="cam" type="file" accept="image/*" capture="environment" onchange="readPicture(this)"><input hidden style="display:none" id="pick" type="file" accept="image/*" onchange="readPicture(this)"><small>התמונות יישמרו רק בלחיצה על שמירת התיעוד. נשמר עותק מוקטן.</small>'
+}
+let shots=[],photoBusy=false,sessionTag=0
+function photoRender(){
+ if(!$('photos'))return
+ $('photos').innerHTML=shots.map((p,i)=>'<div class="box" style="margin:10px 0"><img style="max-width:100%;max-height:260px;border-radius:12px" alt="תיעוד פעילות '+(i+1)+'" id="img'+i+'"><label>תיאור התמונה<input maxlength="250" value="'+esc(p.caption)+'" oninput="shots['+i+'].caption=this.value"></label>'+B('הסרה','removeShot('+i+')','small')+'</div>').join('')
+ shots.forEach((p,i)=>{if(p.data)$('img'+i).src=p.data;else if(cloudMode&&/^[a-f0-9-]{36}$/.test(p.id))$('img'+i).src='/photo/'+p.id})
+}
+function removeShot(i){if(photoBusy||busy)return;if(!confirm('להסיר את התמונה? הפעולה תיכנס לתוקף בשמירת התיעוד.'))return;shots.splice(i,1);dirty=true;$('actualForm').dataset.dirty='yes';photoRender()}
+async function readPicture(input){
+ let file=input.files[0],tag=sessionTag;input.value='';if(!file||photoBusy||busy)return
+ if(!/^image\/(png|jpeg|webp|heic|heif|gif)$/i.test(file.type)||file.size>30000000)return toast('בחרי תמונה רגילה עד 30 מגה־בייט')
+ photoBusy=true;let u=URL.createObjectURL(file)
+ try{
+ let img=new Image();img.src=u;await img.decode();if(tag!==sessionTag)return
+ let canvas=document.createElement('canvas'),w=img.naturalWidth,h=img.naturalHeight,ratio=Math.min(1,1200/Math.max(w,h))
+ canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));let ctx=canvas.getContext('2d')
+ ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height)
+ let data=canvas.toDataURL('image/jpeg',.79);if(data.length>490000)data=canvas.toDataURL('image/jpeg',.52)
+ if(data.length>700000||!data.startsWith('data:image/jpeg;base64,'))throw Error()
+ shots.push({id:crypto.randomUUID(),caption:'',data});dirty=true;$('actualForm').dataset.dirty='yes';photoRender()
+ }catch{toast('לא הצלחתי לקרוא את התמונה. נסי קובץ JPEG או צילום קטן יותר.')}finally{URL.revokeObjectURL(u);photoBusy=false}
+}
+function resetShots(){sessionTag++;shots=[]}
+
 function sample(){
  demo=true;db={kids:['ילדה א׳','ילד ב׳','ילדה ג׳','ילד ד׳'].map((name,i)=>({name,garden:i<2?'גן א׳':'גן ב׳',note:'דוגמה להיכרות דרך משחק',context:'הדגמה ללא פרטים אישיים',links:['',''],goals:Array.from({length:9},(_,n)=>({area:'משחק',goal:'בחירת פריט בתור',measure:'יש לתעד בחירה עצמאית',activity:['משחק '+(n+1),'בונים מגדל','קוביות','בוחרים צבע ובונים יחד.','מציגים דוגמה.','מחליפים תפקידים.','מזמינים חבר למשחק.']}))})),weeks:{},records:{},reports:[],focus:{},phases:{}}
- start();db.weeks[wk]=[[1,0,0,480],[1,0,1,525],[1,1,0,570],[1,2,0,630],[1,3,0,675],[2,2,1,480],[2,3,1,525],[2,0,2,585],[2,1,1,630]].map(([d,k,n,m])=>({date:move(wk,d),m,k,n,plan:suggest(k,n,move(wk,d))}));journal()
+ db.kids.forEach(c=>c.goals.forEach((g,i)=>{g.activity[1]=['רמזור המשחק','שתי חצרות','רכבת המילים','חניה לפי מספר','משימה לבחירה','שביל בתים','מתכננים עיר','מוסך מצויר','דואר בגן'][i];g.activity[2]=['כרטיסי התחלה ועצירה ומכונית','חיות ושני משטחי משחק','כרטיסי תמונות וקוביות','מכוניות ושלטי מספרים','פאזל וכרטיסי התחלה וסיום','פס מספרים וכרטיסי בתים','משטח בנייה וכרטיס תור','צבעים ונייר גדול','מעטפות וכרטיסי אותיות'][i];g.activity[3]=preparations.get(g.activity[1])[2]}));db.setup=2;start();db.weeks[wk]=[[1,0,0,480],[1,0,1,525],[1,1,0,570],[1,2,0,630],[1,3,0,675],[2,2,1,480],[2,3,1,525],[2,0,2,585],[2,1,1,630]].map(([d,k,n,m])=>({date:move(wk,d),m,k,n,plan:suggest(k,n,move(wk,d))}));setupIntro()
 }
 gate()
 </script></body></html>
